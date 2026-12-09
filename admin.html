@@ -140,7 +140,7 @@ const DemoAPI = {
     }
   },
   async sessao(){ return {user:{email:'demo@rosangela'}} },
-  async entrar(){}, async sair(){},
+  async entrar(){}, async cadastrar(){}, async sair(){},
   async listar(){ return store.get('rm_demo_pecas', []).filter(p=>p.ativo) },
   async salvar(p){
     const l = store.get('rm_demo_pecas', []);
@@ -165,6 +165,7 @@ const SupaAPI = {
   },
   async sessao(){ const {data} = await sb.auth.getSession(); return data.session },
   async entrar(email, senha){ const {error} = await sb.auth.signInWithPassword({email, password:senha}); if(error) throw error },
+  async cadastrar(email, senha){ const {data, error} = await sb.auth.signUp({email, password:senha}); if(error) throw error; if(!data.session) await this.entrar(email, senha) },
   async sair(){ await sb.auth.signOut() },
   async listar(){ const {data, error} = await sb.from('pecas').select('*').eq('ativo', true).order('created_at', {ascending:false}); if(error) throw error; return data },
   async salvar(p){
@@ -258,14 +259,17 @@ function tamChips(p){ return `<div class="sz">${(p.tamanhos||[]).map(t=>`<span c
 
 /* ================= Telas ================= */
 function vLogin(){
+  const novo = S.primeiro;
   return `<div class="wrap" style="display:flex;flex-direction:column;justify-content:center;gap:22px;padding-bottom:40px">
     <img src="${LOGO}" alt="Rosângela Modas" style="width:120px;height:120px;align-self:center">
-    <div style="text-align:center"><h1>Estoque</h1><p class="muted" style="margin:6px 0 0">Entre com o e-mail e a senha da equipe.</p></div>
+    <div style="text-align:center"><h1>${novo ? 'Primeiro acesso' : 'Estoque'}</h1><p class="muted" style="margin:6px 0 0">${novo ? 'Use o seu e-mail da equipe e crie a sua senha.' : 'Entre com o seu e-mail e a sua senha.'}</p></div>
     <form id="fLogin" class="stack">
       <label class="field"><span>E-mail</span><input class="inp" type="email" name="email" autocomplete="username" required></label>
-      <label class="field"><span>Senha</span><input class="inp" type="password" name="senha" autocomplete="current-password" required></label>
-      <button class="btn" type="submit">Entrar</button>
+      <label class="field"><span>${novo ? 'Crie uma senha (mínimo 6 caracteres)' : 'Senha'}</span><input class="inp" type="password" name="senha" minlength="6" autocomplete="${novo ? 'new-password' : 'current-password'}" required></label>
+      ${novo ? '<label class="field"><span>Repita a senha</span><input class="inp" type="password" name="senha2" minlength="6" autocomplete="new-password" required></label>' : ''}
+      <button class="btn" type="submit">${novo ? 'Criar senha e entrar' : 'Entrar'}</button>
     </form>
+    <a href="#" data-a="alternarLogin" style="text-align:center;font-size:14px">${novo ? 'Já tenho senha' : 'Primeiro acesso? Criar minha senha'}</a>
   </div>`;
 }
 
@@ -501,6 +505,7 @@ const A = {
   voltar(){ if(history.state && history.length > 1) history.back(); else ir('inicio') },
   aba(el){ S.postarAba = el.dataset.v; render() },
   push(){ Push.ativar() },
+  alternarLogin(){ S.primeiro = !S.primeiro; render() },
   async sair(){ await API.sair(); S.pecas = []; ir('login') },
   editar(el){ novoForm(peca(el.dataset.id)); ir('form') },
   addFoto(){ if(S.form.fotos.length >= 8) return toast('Máximo de 8 fotos'); document.getElementById('fileIn').click() },
@@ -580,9 +585,18 @@ document.addEventListener('submit', async e=>{
   if(e.target.id!=='fLogin') return;
   e.preventDefault();
   const d = new FormData(e.target);
-  S.carregando = 'Entrando…'; render();
-  try{ await API.entrar(String(d.get('email')).trim(), d.get('senha')); S.email = String(d.get('email')).trim(); S.carregando = false; await carregar(); Push.iniciar(); ir('inicio') }
-  catch(err){ S.carregando = false; render(); toast('E-mail ou senha incorretos') }
+  const email = String(d.get('email')).trim().toLowerCase(), senha = String(d.get('senha'));
+  if(S.primeiro && senha !== String(d.get('senha2'))) return toast('As senhas não são iguais');
+  S.carregando = S.primeiro ? 'Criando acesso…' : 'Entrando…'; render();
+  try{
+    if(S.primeiro) await API.cadastrar(email, senha); else await API.entrar(email, senha);
+    S.email = email; S.primeiro = false; S.carregando = false; await carregar(); Push.iniciar(); ir('inicio');
+  }catch(err){
+    S.carregando = false; render();
+    const m = String(err && err.message || '');
+    if(S.primeiro) toast(/already|registered|exists/i.test(m) ? 'Esse e-mail já tem senha. Toque em "Já tenho senha".' : 'Esse e-mail não está liberado para a equipe.');
+    else toast('E-mail ou senha incorretos');
+  }
 });
 document.addEventListener('visibilitychange', async ()=>{
   if(document.visibilityState==='visible' && S.view!=='login' && S.view!=='form'){ await carregar(); render() }
