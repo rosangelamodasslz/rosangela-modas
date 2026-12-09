@@ -7,13 +7,9 @@
 <meta name="claude:search" content="Catálogo de peças disponíveis de uma loja de roupa feminina, com busca, filtro por categoria e tamanho, página de cada peça com fotos e botão de compra pelo WhatsApp. Visual em rosé, preto e off-white, pensado para celular, como uma vitrine de boutique.">
 <meta name="description" content="Peças disponíveis na Rosângela Modas. Escolha o tamanho e compre pelo WhatsApp.">
 <meta name="theme-color" content="#F8F5EE">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Rosângela Modas">
 <meta property="og:title" content="Rosângela Modas · Catálogo">
 <meta property="og:description" content="Veja as peças disponíveis e compre pelo WhatsApp.">
 <meta property="og:image" content="icone-512.png">
-<link rel="manifest" href="manifest-catalogo.json">
 <link rel="icon" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -178,7 +174,7 @@ function vLista(){
   const tams = TAMS.filter(t=>disp.some(p=>(p.tamanhos||[]).some(x=>x.ok && x.t===t)));
   const temNovas = disp.some(nova);
   let dica = '';
-  if(!INSTALADO && !S.dicaFechada){
+  if(false){
     if(S.instalar) dica = `<div class="note"><span style="flex:1">Instale o catálogo no seu celular para ver as novidades com um toque.</span><button data-a="instalar" style="color:var(--rose-d);font-size:13px;font-weight:600">Instalar</button><button data-a="fecharDica" aria-label="Fechar">×</button></div>`;
     else if(IOS) dica = `<div class="note"><span style="flex:1">Quer o catálogo na tela do celular? Toque em <b>Compartilhar</b> e depois em <b>Adicionar à Tela de Início</b>.</span><button data-a="fecharDica" aria-label="Fechar">×</button></div>`;
   }
@@ -186,7 +182,7 @@ function vLista(){
     ${DEMO ? '<div class="demo">Demonstração com peças de exemplo.</div>' : ''}
     <div class="between">
       <div class="row"><img src="logo.png" alt="" style="width:46px;height:46px"><div style="display:flex;flex-direction:column;gap:3px"><span class="serif" style="font-size:22px;line-height:1">Rosângela Modas</span><span class="cap" style="font-size:10px">Moda feminina</span></div></div>
-      ${!DEMO && (Push.pronto || (IOS && !INSTALADO)) && CFG.ONESIGNAL_APP_ID ? `<button class="iconbtn ${Push.ativo?'on':''}" data-a="push" aria-label="${Push.ativo?'Parar avisos de novidades':'Receber avisos de novidades'}">${ic('sino')}</button>` : ''}
+      ${!DEMO && Push.pronto && !(IOS && !INSTALADO) ? `<button class="iconbtn ${Push.ativo?'on':''}" data-a="push" aria-label="${Push.ativo?'Parar avisos de novidades':'Receber avisos de novidades'}">${ic('sino')}</button>` : ''}
     </div>
     <div style="margin-top:24px"><h1>Disponível hoje</h1><p class="muted" style="margin:6px 0 0;font-size:14px">${disp.length} ${disp.length===1?'peça':'peças'} na loja. Escolha o tamanho e fale com a gente no WhatsApp.</p></div>
     ${dica ? `<div style="margin-top:16px">${dica}</div>` : ''}
