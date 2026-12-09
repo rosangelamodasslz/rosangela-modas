@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rosângela Modas · Estoque</title>
+<meta name="claude:search" content="App de estoque de uma loja de roupa feminina, para a equipe marcar peças disponíveis ou esgotadas por tamanho, cadastrar peças com foto e organizar o que o marketing posta a cada dia. Visual em rosé, preto e off-white, pensado para celular, com abas Início, Peças, Postar e Adicionar.">
+<meta name="theme-color" content="#F8F5EE">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="RM Estoque">
+<link rel="manifest" href="manifest-admin.json">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F8F5EE;--ink:#1A1414;--rose:#AF6967;--rose-d:#8A4B49;--rose-dd:#5E3432;--rose-l:#F1E2DF;--ph:#E9DCD8;--line:#E6DAD6;--muted:#6B5B59;--off:#EDEAE6;--off-t:#5A5452}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Jost,system-ui,sans-serif;font-size:15px}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--rose-d);text-decoration:none}
+.wrap{max-width:560px;margin:0 auto;min-height:100vh;padding:calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 100px)}
+.serif{font-family:'Cormorant Garamond',serif;font-weight:600}
+h1{margin:0;font-family:'Cormorant Garamond',serif;font-weight:600;font-size:32px;line-height:1.05}
+h2{margin:0;font-family:'Cormorant Garamond',serif;font-weight:600;font-size:22px}
+.cap{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+.muted{color:var(--muted)}
+.row{display:flex;align-items:center;gap:12px}
+.between{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.stack{display:flex;flex-direction:column;gap:12px}
+.sec{margin-top:26px;display:flex;flex-direction:column;gap:12px}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;border-radius:99px;border:none;background:var(--ink);color:var(--bg);font-size:13px;letter-spacing:1.5px;text-transform:uppercase;font-weight:500;padding:0 20px;width:100%}
+.btn.rose{background:var(--rose-d)}
+.btn.out{background:transparent;border:1px solid var(--ink);color:var(--ink)}
+.btn.sm{min-height:40px;font-size:13px;letter-spacing:.3px;text-transform:none;width:auto;padding:0 14px}
+.btn:disabled{opacity:.5}
+.chip{flex:none;height:36px;padding:0 15px;border-radius:99px;border:1px solid #D9C8C4;background:transparent;font-size:13px;white-space:nowrap}
+.chip.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:0 20px}
+.chips::-webkit-scrollbar{display:none}
+.wrapchips{display:flex;flex-wrap:wrap;gap:8px}
+.card{background:#fff;border-radius:18px;padding:10px}
+.ph{background:var(--ph);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px;overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.badge{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;padding:5px 9px;border-radius:99px;white-space:nowrap}
+.b-out{background:var(--off);color:var(--off-t)}
+.b-part{background:var(--rose-l);color:var(--rose-dd)}
+.b-new{background:var(--rose-d);color:var(--bg)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:22px}
+.stat{border-radius:18px;padding:14px 10px;display:flex;flex-direction:column;gap:4px;border:none;text-align:left}
+.stat b{font-family:'Cormorant Garamond',serif;font-size:36px;font-weight:600;line-height:1}
+.stat span{font-size:10px;letter-spacing:1px;text-transform:uppercase}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pcard{display:flex;flex-direction:column;gap:7px;background:none;border:none;padding:0;text-align:left}
+.pcard .ph{aspect-ratio:3/4;border-radius:16px;position:relative}
+.pcard .badge{position:absolute;top:8px;left:8px}
+.sz{display:flex;gap:4px;flex-wrap:wrap;font-size:11px}
+.sz span{padding:2px 7px;border:1px solid var(--rose-d);color:var(--rose-d);border-radius:6px}
+.sz span.x{border-color:#D9D3D0;color:#6E6866;text-decoration:line-through}
+.dim{opacity:.55}
+.search{display:flex;align-items:center;gap:10px;height:46px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:0 16px;color:var(--muted)}
+.search input{border:none;outline:none;background:transparent;flex:1;font-size:15px;color:var(--ink);min-width:0}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:#EFE6E2;border-radius:99px;padding:4px}
+.seg button{height:38px;border:none;border-radius:99px;background:transparent;font-size:13px;color:var(--rose-dd)}
+.seg button.on{background:#fff;color:var(--ink);font-weight:500}
+.field{display:flex;flex-direction:column;gap:6px}
+.field>span{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+.inp{height:48px;border-radius:12px;border:1px solid var(--line);background:#fff;padding:0 14px;font-size:16px;width:100%}
+textarea.inp{height:80px;padding:12px 14px;resize:vertical}
+.szgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.szbtn{height:58px;border-radius:14px;border:none;background:var(--rose-d);color:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.szbtn b{font-size:17px}
+.szbtn small{font-size:10px;letter-spacing:1px;text-transform:uppercase}
+.szbtn.x{background:var(--off);color:var(--off-t);border:1px dashed #B9B2AF}
+.szbtn.x b{text-decoration:line-through}
+.szpick{height:44px;border-radius:12px;border:1px solid #D9C8C4;background:#fff;font-weight:600}
+.szpick.on{background:var(--rose-d);border-color:var(--rose-d);color:var(--bg)}
+.gal{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -20px;padding:0 20px;scrollbar-width:none}
+.gal::-webkit-scrollbar{display:none}
+.gal .ph{flex:none;width:78%;aspect-ratio:3/4;border-radius:20px;scroll-snap-align:center}
+.iconbtn{width:44px;height:44px;border-radius:99px;border:none;background:#fff;display:flex;align-items:center;justify-content:center;flex:none;color:var(--ink)}
+.hist{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:10}
+nav.tabs div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);height:68px}
+nav.tabs button{background:none;border:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;color:var(--muted)}
+nav.tabs button.on{color:var(--rose-d);font-weight:600}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 86px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-size:14px;z-index:50;max-width:90vw;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.demo{background:var(--rose-l);color:var(--rose-dd);font-size:12px;text-align:center;padding:8px 12px;border-radius:12px;margin-bottom:14px}
+.note{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;font-size:14px}
+.empty{padding:30px 10px;text-align:center;color:var(--muted);font-size:14px}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap}
+.thumb{position:relative;width:84px;height:108px;border-radius:12px;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.thumb button{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:99px;border:none;background:rgba(26,20,20,.7);color:#fff;display:flex;align-items:center;justify-content:center}
+.addph{width:84px;height:108px;border-radius:12px;border:1.5px dashed #C9A6A2;background:var(--rose-l);color:var(--rose-dd);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px}
+.load{position:fixed;inset:0;background:rgba(248,245,238,.85);display:flex;align-items:center;justify-content:center;z-index:60;font-size:15px;flex-direction:column;gap:14px}
+.spin{width:34px;height:34px;border:3px solid var(--rose-l);border-top-color:var(--rose-d);border-radius:99px;animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+<script src="config.js"></script>
+</head>
+<body>
+<div id="app"></div>
+<input type="file" id="fileIn" accept="image/*" multiple hidden>
+<script>
+/* ================= Configuração e camada de dados ================= */
+const CFG = window.CONFIG || {};
+const DEMO = !(CFG.SUPABASE_URL && CFG.SUPABASE_KEY) || /COLE_AQUI/.test(CFG.SUPABASE_URL + CFG.SUPABASE_KEY);
+const LOGO = 'logo.png';
+const CATS = ['Vestido','Blusa','Saia','Calça','Short','Conjunto','Macacão','Acessório','Outro'];
+const TAMS = ['PP','P','M','G','GG','U','34','36','38','40','42','44','46'];
+const DIA = 86400000;
+
+function esc(s){return String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function brl(v){return v==null||v===''?'':Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
+function uid(){return (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36)+Math.random().toString(36).slice(2))}
+function base(){return location.href.replace(/[#?].*$/,'').replace(/[^/]*$/,'')}
+
+let sb = null;
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d }catch(e){ return (store.mem[k] ?? d) } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)) }catch(e){ store.mem[k] = v } },
+  mem:{}
+};
+
+const DemoAPI = {
+  async iniciar(){
+    if(!store.get('rm_demo_pecas')){
+      const agora = Date.now();
+      store.set('rm_demo_pecas', [
+        {id:uid(),nome:'Conjunto alfaiataria',categoria:'Conjunto',preco:189.9,cor:'Bege',descricao:'',fotos:[],tamanhos:[{t:'P',ok:true},{t:'M',ok:true},{t:'G',ok:true}],ativo:true,ultima_postagem:null,ultima_baixa:null,created_at:new Date(agora-DIA).toISOString()},
+        {id:uid(),nome:'Blusa cropped linho',categoria:'Blusa',preco:79.9,cor:'Off-white',descricao:'',fotos:[],tamanhos:[{t:'P',ok:true},{t:'M',ok:false},{t:'G',ok:true}],ativo:true,ultima_postagem:new Date(agora-5*DIA).toISOString(),ultima_baixa:new Date(agora-DIA/2).toISOString(),created_at:new Date(agora-20*DIA).toISOString()},
+        {id:uid(),nome:'Saia midi plissada',categoria:'Saia',preco:119.9,cor:'Rosé',descricao:'',fotos:[],tamanhos:[{t:'36',ok:true},{t:'38',ok:true},{t:'40',ok:false}],ativo:true,ultima_postagem:new Date(agora-9*DIA).toISOString(),ultima_baixa:null,created_at:new Date(agora-30*DIA).toISOString()},
+        {id:uid(),nome:'Vestido midi canelado',categoria:'Vestido',preco:139.9,cor:'Preto',descricao:'',fotos:[],tamanhos:[{t:'P',ok:false},{t:'M',ok:false},{t:'G',ok:false}],ativo:true,ultima_postagem:new Date(agora-3*DIA).toISOString(),ultima_baixa:new Date(agora-DIA/3).toISOString(),created_at:new Date(agora-15*DIA).toISOString()}
+      ]);
+    }
+  },
+  async sessao(){ return {user:{email:'demo@rosangela'}} },
+  async entrar(){}, async sair(){},
+  async listar(){ return store.get('rm_demo_pecas', []).filter(p=>p.ativo) },
+  async salvar(p){
+    const l = store.get('rm_demo_pecas', []);
+    if(p.id){ const i = l.findIndex(x=>x.id===p.id); l[i] = {...l[i], ...p}; store.set('rm_demo_pecas', l); return l[i] }
+    const n = {...p, id:uid(), ativo:true, ultima_postagem:null, ultima_baixa:null, created_at:new Date().toISOString()};
+    l.unshift(n); store.set('rm_demo_pecas', l); return n;
+  },
+  async atualizar(id, campos){ const l = store.get('rm_demo_pecas', []); const i = l.findIndex(x=>x.id===id); Object.assign(l[i], campos); store.set('rm_demo_pecas', l); return l[i] },
+  async enviarFoto(blob){ return await new Promise(r=>{ const fr = new FileReader(); fr.onload = ()=>r(fr.result); fr.readAsDataURL(blob) }) },
+  async postagens(id){ return store.get('rm_demo_posts', []).filter(x=>x.peca_id===id).slice(0,10) },
+  async registrarPostagem(id, tipo){
+    const l = store.get('rm_demo_posts', []); l.unshift({peca_id:id, tipo, created_at:new Date().toISOString()}); store.set('rm_demo_posts', l);
+    return this.atualizar(id, {ultima_postagem:new Date().toISOString()});
+  },
+  async notificar(){ }
+};
+
+const SupaAPI = {
+  async iniciar(){
+    const m = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+    sb = m.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_KEY);
+  },
+  async sessao(){ const {data} = await sb.auth.getSession(); return data.session },
+  async entrar(email, senha){ const {error} = await sb.auth.signInWithPassword({email, password:senha}); if(error) throw error },
+  async sair(){ await sb.auth.signOut() },
+  async listar(){ const {data, error} = await sb.from('pecas').select('*').eq('ativo', true).order('created_at', {ascending:false}); if(error) throw error; return data },
+  async salvar(p){
+    const row = {nome:p.nome, categoria:p.categoria, preco:p.preco, cor:p.cor, descricao:p.descricao, fotos:p.fotos, tamanhos:p.tamanhos, updated_at:new Date().toISOString()};
+    const q = p.id ? sb.from('pecas').update(row).eq('id', p.id) : sb.from('pecas').insert(row);
+    const {data, error} = await q.select().single(); if(error) throw error; return data;
+  },
+  async atualizar(id, campos){ const {data, error} = await sb.from('pecas').update({...campos, updated_at:new Date().toISOString()}).eq('id', id).select().single(); if(error) throw error; return data },
+  async enviarFoto(blob){
+    const caminho = `${new Date().toISOString().slice(0,7)}/${uid()}.jpg`;
+    const {error} = await sb.storage.from('fotos').upload(caminho, blob, {contentType:'image/jpeg', cacheControl:'31536000'});
+    if(error) throw error;
+    return sb.storage.from('fotos').getPublicUrl(caminho).data.publicUrl;
+  },
+  async postagens(id){ const {data} = await sb.from('postagens').select('*').eq('peca_id', id).order('created_at', {ascending:false}).limit(10); return data || [] },
+  async registrarPostagem(id, tipo){
+    const {error} = await sb.from('postagens').insert({peca_id:id, tipo, autor:S.email});
+    if(error) throw error;
+    return this.atualizar(id, {ultima_postagem:new Date().toISOString()});
+  },
+  async notificar(titulo, mensagem, publico, pagina){
+    try{ await sb.functions.invoke('notificar', {body:{titulo, mensagem, publico, url: base() + pagina}}) }catch(e){ console.warn('notificação', e) }
+  }
+};
+const API = DEMO ? DemoAPI : SupaAPI;
+
+/* ================= Notificações (OneSignal) ================= */
+const Push = {
+  pronto:false, ativo:false,
+  iniciar(){
+    if(Push.carregou) return; Push.carregou = true;
+    if(DEMO || !CFG.ONESIGNAL_APP_ID || /COLE_AQUI/.test(CFG.ONESIGNAL_APP_ID)) return;
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    const s = document.createElement('script'); s.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js'; s.defer = true; document.head.appendChild(s);
+    const escopo = location.pathname.replace(/[^/]*$/, '');
+    OneSignalDeferred.push(async (OS)=>{
+      await OS.init({appId:CFG.ONESIGNAL_APP_ID, serviceWorkerPath:escopo.slice(1)+'OneSignalSDKWorker.js', serviceWorkerParam:{scope:escopo}});
+      Push.os = OS; Push.pronto = true;
+      Push.ativo = !!(OS.User.PushSubscription.optedIn && OS.Notifications.permission);
+      if(Push.ativo) OS.User.addTag('equipe', '1');
+      render();
+    });
+  },
+  async ativar(){
+    if(!Push.os){ toast('As notificações ainda estão carregando. Tente de novo em instantes.'); return }
+    await Push.os.Notifications.requestPermission();
+    await Push.os.User.PushSubscription.optIn();
+    if(Push.os.Notifications.permission){ Push.os.User.addTag('equipe', '1'); Push.ativo = true; toast('Notificações ativadas neste celular'); }
+    else toast('Permissão negada. Ative nas configurações do navegador.');
+    render();
+  }
+};
+const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+const INSTALADO = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+
+/* ================= Estado ================= */
+const S = {pecas:[], email:'', view:'inicio', id:null, filtro:'todas', busca:'', postarAba:'nao', form:null, hist:[], confirmar:null, carregando:false};
+
+function disponivel(p){ return (p.tamanhos||[]).some(t=>t.ok) }
+function esgotada(p){ return !disponivel(p) }
+function parcial(p){ return disponivel(p) && (p.tamanhos||[]).some(t=>!t.ok) }
+function nova(p){ return Date.now() - new Date(p.created_at) < 7*DIA }
+function hoje(d){ return d && new Date(d).toDateString() === new Date().toDateString() }
+function haDias(d){ if(!d) return 'Nunca postada'; const n = Math.floor((Date.now() - new Date(d)) / DIA); return n<=0 ? 'Postada hoje' : n===1 ? 'Última vez: ontem' : `Última vez: há ${n} dias` }
+function dataCurta(d){ return new Date(d).toLocaleDateString('pt-BR', {day:'numeric', month:'short'}).replace('.', '') }
+function peca(id){ return S.pecas.find(p=>p.id===id) }
+function tamsOk(p){ return (p.tamanhos||[]).filter(t=>t.ok).map(t=>t.t) }
+
+/* ================= Ícones ================= */
+const I = {
+  home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  peca:'<path d="M9 3l3 2 3-2 5 3-2 4-2-1v12H8V9L6 10 4 6z"/>',
+  insta:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.8" fill="currentColor"/>',
+  mais:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+  voltar:'<path d="M15 6l-6 6 6 6"/>',
+  seta:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+  lupa:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
+  lapis:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+  share:'<path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/>',
+  copiar:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
+  x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  sino:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>'
+};
+const ic = (n, s=20) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
+
+function foto(p, estilo='', label='Foto'){
+  return `<div class="ph" style="${estilo}">${p.fotos && p.fotos[0] ? `<img src="${esc(p.fotos[0])}" alt="${esc(p.nome)}" loading="lazy">` : esc(label)}</div>`;
+}
+function tamChips(p){ return `<div class="sz">${(p.tamanhos||[]).map(t=>`<span class="${t.ok?'':'x'}">${esc(t.t)}</span>`).join('')}</div>` }
+
+/* ================= Telas ================= */
+function vLogin(){
+  return `<div class="wrap" style="display:flex;flex-direction:column;justify-content:center;gap:22px;padding-bottom:40px">
+    <img src="${LOGO}" alt="Rosângela Modas" style="width:120px;height:120px;align-self:center">
+    <div style="text-align:center"><h1>Estoque</h1><p class="muted" style="margin:6px 0 0">Entre com o e-mail e a senha da equipe.</p></div>
+    <form id="fLogin" class="stack">
+      <label class="field"><span>E-mail</span><input class="inp" type="email" name="email" autocomplete="username" required></label>
+      <label class="field"><span>Senha</span><input class="inp" type="password" name="senha" autocomplete="current-password" required></label>
+      <button class="btn" type="submit">Entrar</button>
+    </form>
+  </div>`;
+}
+
+function vInicio(){
+  const disp = S.pecas.filter(disponivel);
+  const novas = S.pecas.filter(nova);
+  const baixas = S.pecas.filter(p=>p.ultima_baixa && Date.now()-new Date(p.ultima_baixa) < 2*DIA && (esgotada(p)||parcial(p))).sort((a,b)=>new Date(b.ultima_baixa)-new Date(a.ultima_baixa));
+  const h = new Date().getHours();
+  const saud = h<12 ? 'Bom dia!' : h<18 ? 'Boa tarde!' : 'Boa noite!';
+  const dataTxt = new Date().toLocaleDateString('pt-BR', {weekday:'long', day:'numeric', month:'long'});
+  let push = '';
+  if(!DEMO && !Push.ativo){
+    if(IOS && !INSTALADO) push = `<div class="note">${ic('sino')}<div>Para receber notificações no iPhone, instale o app primeiro: toque em <b>Compartilhar</b> e depois em <b>Adicionar à Tela de Início</b>. Abra pelo ícone e ative aqui.</div></div>`;
+    else if(Push.pronto) push = `<div class="note"><div class="row">${ic('sino')}<span>Receba aviso quando uma peça esgotar ou chegar.</span></div><button class="btn sm rose" data-a="push">Ativar notificações</button></div>`;
+  }
+  return `<div class="wrap">
+    ${DEMO ? '<div class="demo">Modo demonstração: os dados ficam só neste aparelho.</div>' : ''}
+    <div class="row"><img src="${LOGO}" alt="" style="width:48px;height:48px"><div style="display:flex;flex-direction:column;gap:2px"><span class="cap">${esc(dataTxt)}</span><span class="serif" style="font-size:26px;line-height:1">${saud}</span></div></div>
+    <div class="stats">
+      <button class="stat" data-a="filtro" data-v="disp" style="background:var(--rose-d);color:var(--bg)"><b>${disp.length}</b><span>Disponíveis</span></button>
+      <button class="stat" data-a="filtro" data-v="novas" style="background:var(--rose-l);color:var(--rose-dd)"><b style="color:var(--rose-d)">${novas.length}</b><span>Novidades</span></button>
+      <button class="stat" data-a="filtro" data-v="esg" style="background:#fff;border:1px solid var(--line)"><b>${S.pecas.filter(esgotada).length}</b><span class="muted">Esgotadas</span></button>
+    </div>
+    ${push ? `<div class="sec">${push}</div>` : ''}
+    <div class="sec">
+      <div class="between"><h2>Esgotou recentemente</h2><span class="muted" style="font-size:12px">não postar</span></div>
+      ${baixas.length ? baixas.slice(0,5).map(p=>`<button class="card row" data-a="ver" data-id="${p.id}" style="border:none;padding:8px;text-align:left">
+        ${foto(p,'width:48px;height:56px;border-radius:10px;flex:none')}
+        <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-weight:500">${esc(p.nome)}</span><span class="muted" style="font-size:12px">${esgotada(p) ? 'Todos os tamanhos' : 'Acabou: ' + p.tamanhos.filter(t=>!t.ok).map(t=>t.t).join(', ')}</span></div>
+        <span class="badge ${esgotada(p)?'b-out':'b-part'}">${esgotada(p)?'Esgotado':'Parcial'}</span></button>`).join('') : '<div class="empty" style="padding:14px">Nada esgotou nas últimas 48 horas.</div>'}
+    </div>
+    <div class="sec">
+      <h2>Chegou essa semana</h2>
+      ${novas.length ? `<div class="grid3">${novas.slice(0,6).map(p=>`<button data-a="ver" data-id="${p.id}" style="border:none;padding:0;background:none">${foto(p,'aspect-ratio:3/4;border-radius:14px')}</button>`).join('')}</div>` : '<div class="empty" style="padding:14px">Nenhuma peça nova nos últimos 7 dias.</div>'}
+    </div>
+    <div class="sec"><button class="btn" data-a="nav" data-v="postar">Ver peças pra postar hoje ${ic('seta',18)}</button></div>
+    <div class="sec" style="flex-direction:row;justify-content:center;gap:24px;font-size:13px">
+      <a href="catalogo.html" target="_blank" rel="noopener">Abrir catálogo das clientes</a>
+      ${DEMO ? '' : '<a href="#" data-a="sair">Sair</a>'}
+    </div>
+  </div>`;
+}
+
+function listaFiltrada(){
+  const b = S.busca.trim().toLowerCase();
+  return S.pecas.filter(p=>{
+    if(S.filtro==='disp' && !disponivel(p)) return false;
+    if(S.filtro==='esg' && !esgotada(p)) return false;
+    if(S.filtro==='novas' && !nova(p)) return false;
+    if(CATS.includes(S.filtro) && p.categoria!==S.filtro) return false;
+    if(b && !(`${p.nome} ${p.cor} ${p.categoria}`.toLowerCase().includes(b))) return false;
+    return true;
+  });
+}
+function gradePecas(){
+  const l = listaFiltrada();
+  if(!l.length) return `<div class="empty">${S.pecas.length ? 'Nenhuma peça encontrada.' : 'Nenhuma peça cadastrada ainda. Toque em Adicionar.'}</div>`;
+  return `<div class="grid2">${l.map(p=>`<button class="pcard ${esgotada(p)?'dim':''}" data-a="ver" data-id="${p.id}">
+    <div class="ph">${p.fotos&&p.fotos[0]?`<img src="${esc(p.fotos[0])}" alt="" loading="lazy">`:'Sem foto'}${nova(p)&&!esgotada(p)?'<span class="badge b-new">Novo</span>':''}</div>
+    <span style="font-size:14px;font-weight:500">${esc(p.nome)}</span>
+    ${esgotada(p) ? '<span class="cap" style="color:var(--off-t)">Esgotado</span>' : tamChips(p)}
+  </button>`).join('')}</div>`;
+}
+function vPecas(){
+  const cats = CATS.filter(c=>S.pecas.some(p=>p.categoria===c));
+  const fs = [['todas','Todas'],['disp','Disponíveis'],['novas','Novidades'],['esg','Esgotadas'], ...cats.map(c=>[c,c])];
+  return `<div class="wrap">
+    <div class="between"><h1>Peças</h1><span class="muted" style="font-size:12px">${S.pecas.filter(disponivel).length} disponíveis</span></div>
+    <label class="search" style="margin-top:14px">${ic('lupa',18)}<input type="search" id="busca" placeholder="Buscar peça" aria-label="Buscar peça" value="${esc(S.busca)}"></label>
+    <div class="chips" style="margin-top:14px">${fs.map(([v,l])=>`<button class="chip ${S.filtro===v?'on':''}" data-a="filtro" data-v="${esc(v)}" data-fica="1">${esc(l)}</button>`).join('')}</div>
+    <div id="grade" style="margin-top:18px">${gradePecas()}</div>
+  </div>`;
+}
+
+function legenda(p){
+  return `${p.nome}\n${p.cor ? 'Cor: ' + p.cor + '\n' : ''}Tamanhos: ${tamsOk(p).join(', ')}\n${p.preco ? brl(p.preco) + '\n' : ''}Chame no WhatsApp para garantir a sua!`;
+}
+function vPostar(){
+  const disp = S.pecas.filter(disponivel).sort((a,b)=>(a.ultima_postagem?new Date(a.ultima_postagem):0)-(b.ultima_postagem?new Date(b.ultima_postagem):0));
+  const nao = disp.filter(p=>!hoje(p.ultima_postagem)), sim = disp.filter(p=>hoje(p.ultima_postagem));
+  const l = S.postarAba==='nao' ? nao : sim;
+  return `<div class="wrap">
+    <span class="cap" style="color:var(--rose-d)">Marketing</span>
+    <h1 style="margin-top:4px">Pra postar hoje</h1>
+    <p class="muted" style="margin:6px 0 0;font-size:13px">Só o que está disponível, começando pelas peças há mais tempo sem aparecer.</p>
+    <div class="seg" style="margin-top:16px"><button class="${S.postarAba==='nao'?'on':''}" data-a="aba" data-v="nao">Não postadas · ${nao.length}</button><button class="${S.postarAba==='sim'?'on':''}" data-a="aba" data-v="sim">Postadas hoje · ${sim.length}</button></div>
+    <div class="stack" style="margin-top:16px">
+    ${l.length ? l.map(p=>`<div class="card row" style="align-items:stretch">
+      <button data-a="ver" data-id="${p.id}" style="border:none;padding:0;background:none;flex:none">${foto(p,'width:86px;height:112px;border-radius:12px')}</button>
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px">
+        <span style="font-weight:500">${esc(p.nome)}</span>
+        <span class="muted" style="font-size:12px">${esc(tamsOk(p).join(' · '))}${p.cor?' · '+esc(p.cor):''}${p.preco?' · '+brl(p.preco):''}</span>
+        <span style="font-size:12px;color:var(--rose-d)">${nova(p)&&!p.ultima_postagem?'Novidade · nunca postada':haDias(p.ultima_postagem)}</span>
+        <div class="row" style="margin-top:auto;gap:8px">
+          ${hoje(p.ultima_postagem) ? '<span class="badge b-part" style="flex:1;text-align:center;padding:10px">Postado hoje</span>' : `<button class="btn sm" style="flex:1" data-a="postado" data-id="${p.id}">Marcar postado</button>`}
+          <button class="iconbtn" style="background:var(--bg)" data-a="share" data-id="${p.id}" aria-label="Compartilhar fotos">${ic('share',18)}</button>
+          <button class="iconbtn" style="background:var(--bg)" data-a="copiar" data-id="${p.id}" aria-label="Copiar legenda">${ic('copiar',18)}</button>
+        </div>
+      </div></div>`).join('') : `<div class="empty">${S.postarAba==='nao' ? 'Tudo que está disponível já foi postado hoje.' : 'Nada postado ainda hoje.'}</div>`}
+    </div>
+  </div>`;
+}
+
+function vDetalhe(){
+  const p = peca(S.id); if(!p) return vPecas();
+  const fotos = p.fotos && p.fotos.length ? p.fotos : [null];
+  return `<div class="wrap">
+    <div class="between"><button class="iconbtn" data-a="voltar" aria-label="Voltar">${ic('voltar')}</button>
+      <div class="row" style="gap:8px"><button class="iconbtn" data-a="share" data-id="${p.id}" aria-label="Compartilhar fotos">${ic('share',18)}</button><button class="iconbtn" data-a="editar" data-id="${p.id}" aria-label="Editar peça">${ic('lapis',18)}</button></div></div>
+    <div class="gal" style="margin-top:14px">${fotos.map(f=>`<div class="ph">${f?`<img src="${esc(f)}" alt="${esc(p.nome)}">`:'Sem foto'}</div>`).join('')}</div>
+    <div class="between" style="margin-top:18px;align-items:flex-start">
+      <div style="display:flex;flex-direction:column;gap:4px"><span class="cap" style="color:var(--rose-d)">${esc(p.categoria||'')}${p.cor?' · '+esc(p.cor):''}</span><h1 style="font-size:30px">${esc(p.nome)}</h1></div>
+      <span class="serif" style="font-size:24px;white-space:nowrap">${brl(p.preco)}</span>
+    </div>
+    ${p.descricao ? `<p class="muted" style="margin:10px 0 0;font-size:14px">${esc(p.descricao)}</p>` : ''}
+    <div class="sec"><span class="cap">Toque no tamanho pra marcar esgotado</span>
+      <div class="szgrid">${(p.tamanhos||[]).map((t,i)=>`<button class="szbtn ${t.ok?'':'x'}" data-a="tam" data-id="${p.id}" data-i="${i}"><b>${esc(t.t)}</b><small>${t.ok?'Tem':'Esgotado'}</small></button>`).join('')}</div>
+      ${esgotada(p) ? '<span class="muted" style="font-size:13px">Repôs? Toque nos tamanhos que voltaram.</span>' : `<button class="btn out" data-a="esgotarTudo" data-id="${p.id}">${S.confirmar==='esg'+p.id?'Toque de novo pra confirmar':'Marcar peça toda como esgotada'}</button>`}
+    </div>
+    <div class="sec"><span class="cap">Registrar postagem</span>
+      <div class="wrapchips">${['Story','Feed','Reels','Status WhatsApp'].map(t=>`<button class="chip" data-a="postado" data-id="${p.id}" data-v="${t}">${t}</button>`).join('')}</div>
+      <button class="btn out sm" style="align-self:flex-start" data-a="copiar" data-id="${p.id}">${ic('copiar',16)} Copiar legenda</button>
+    </div>
+    <div class="sec"><span class="cap">Histórico de postagens</span>
+      ${S.hist.length ? S.hist.map(h=>`<div class="hist"><span>${esc(h.tipo||'Postagem')}</span><span class="muted">${dataCurta(h.created_at)}</span></div>`).join('') : '<span class="muted" style="font-size:14px">Ainda não foi postada.</span>'}
+    </div>
+    <div class="sec"><button class="btn out" style="border-color:#B9B2AF;color:var(--off-t)" data-a="arquivar" data-id="${p.id}">${S.confirmar==='arq'+p.id?'Toque de novo pra remover do app':'Remover peça do app'}</button></div>
+  </div>`;
+}
+
+function vForm(){
+  const f = S.form;
+  return `<div class="wrap">
+    <div class="between"><h1>${f.id ? 'Editar peça' : 'Nova peça'}</h1><button class="iconbtn" data-a="voltar" aria-label="Fechar">${ic('x',18)}</button></div>
+    <div class="stack" style="margin-top:18px;gap:16px">
+      <div class="field"><span>Fotos (a primeira é a capa)</span>
+        <div class="thumbs">${f.fotos.map((src,i)=>`<div class="thumb"><img src="${esc(src.url||src)}" alt=""><button data-a="rmFoto" data-i="${i}" aria-label="Remover foto">${ic('x',14)}</button></div>`).join('')}
+        <button class="addph" data-a="addFoto">${ic('cam',24)}<span>Adicionar</span></button></div></div>
+      <label class="field"><span>Nome da peça</span><input class="inp" data-f="nome" value="${esc(f.nome)}" placeholder="Ex.: Vestido longo estampado"></label>
+      <div class="field"><span>Categoria</span><div class="wrapchips">${CATS.map(c=>`<button class="chip ${f.categoria===c?'on':''}" data-a="cat" data-v="${c}">${c}</button>`).join('')}</div></div>
+      <div class="grid2" style="gap:10px">
+        <label class="field"><span>Preço (R$)</span><input class="inp" data-f="preco" inputmode="decimal" value="${esc(f.preco)}" placeholder="0,00"></label>
+        <label class="field"><span>Cor</span><input class="inp" data-f="cor" value="${esc(f.cor)}" placeholder="Ex.: Rosé"></label>
+      </div>
+      <div class="field"><span>Tamanhos que chegaram</span><div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px">${TAMS.map(t=>`<button class="szpick ${f.tams.includes(t)?'on':''}" data-a="pick" data-v="${t}">${t}</button>`).join('')}</div></div>
+      <label class="field"><span>Descrição (opcional)</span><textarea class="inp" data-f="descricao" placeholder="Tecido, caimento, detalhes…">${esc(f.descricao)}</textarea></label>
+      <button class="btn rose" data-a="salvar">${f.id ? 'Salvar alterações' : 'Salvar peça'}</button>
+    </div>
+  </div>`;
+}
+
+function tabs(){
+  const t = [['inicio','home','Início'],['pecas','peca','Peças'],['postar','insta','Postar'],['nova','mais','Adicionar']];
+  const atual = S.view==='detalhe' ? 'pecas' : S.view==='form' ? (S.form&&S.form.id?'pecas':'nova') : S.view;
+  return `<nav class="tabs"><div>${t.map(([v,i,l])=>`<button class="${atual===v?'on':''}" data-a="nav" data-v="${v}">${ic(i,22)}${l}</button>`).join('')}</div></nav>`;
+}
+
+function render(){
+  const app = document.getElementById('app');
+  let html;
+  if(S.view==='login') html = vLogin();
+  else {
+    html = ({inicio:vInicio, pecas:vPecas, postar:vPostar, detalhe:vDetalhe, form:vForm})[S.view]() + tabs();
+  }
+  if(S.carregando) html += `<div class="load"><div class="spin"></div><span>${esc(S.carregando)}</span></div>`;
+  app.innerHTML = html;
+}
+
+/* ================= Navegação ================= */
+function ir(view, id, semHist){
+  S.view = view; S.id = id || null; S.confirmar = null;
+  if(!semHist) history.pushState({view, id}, '', '#' + view + (id ? '/' + id : ''));
+  if(view==='detalhe'){ S.hist = []; API.postagens(id).then(h=>{ S.hist = h; if(S.view==='detalhe') render() }) }
+  render(); window.scrollTo(0,0);
+}
+window.addEventListener('popstate', e=>{
+  const st = e.state || {view:'inicio'};
+  if(st.view==='form' && !S.form) st.view = 'inicio';
+  ir(st.view, st.id, true);
+});
+function novoForm(p){
+  S.form = p ? {id:p.id, nome:p.nome, categoria:p.categoria||'', preco:p.preco!=null?String(p.preco).replace('.',','):'', cor:p.cor||'', descricao:p.descricao||'', fotos:[...(p.fotos||[])], tams:(p.tamanhos||[]).map(t=>t.t), tamsOrig:p.tamanhos||[]}
+             : {nome:'', categoria:'', preco:'', cor:'', descricao:'', fotos:[], tams:[]};
+}
+
+function toast(msg){
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t);
+  setTimeout(()=>t.remove(), 2600);
+}
+async function carregar(){ try{ S.pecas = await API.listar() }catch(e){ toast('Não consegui carregar as peças. Verifique a internet.') } }
+function trocar(p){ const i = S.pecas.findIndex(x=>x.id===p.id); if(i>=0) S.pecas[i] = p; else S.pecas.unshift(p) }
+
+/* ================= Fotos ================= */
+async function comprimir(file, max){
+  const url = URL.createObjectURL(file);
+  const img = await new Promise((ok, erro)=>{ const i = new Image(); i.onload = ()=>ok(i); i.onerror = erro; i.src = url });
+  const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+  const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth*k); c.height = Math.round(img.naturalHeight*k);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  URL.revokeObjectURL(url);
+  return await new Promise(r=>c.toBlob(r, 'image/jpeg', 0.82));
+}
+document.getElementById('fileIn').addEventListener('change', async e=>{
+  const files = [...e.target.files]; e.target.value = '';
+  if(!files.length || !S.form) return;
+  for(const f of files.slice(0, 8 - S.form.fotos.length)){
+    try{ const blob = await comprimir(f, DEMO ? 700 : 1400); S.form.fotos.push({url:URL.createObjectURL(blob), blob}) }catch(err){ toast('Não consegui ler uma das fotos.') }
+  }
+  render();
+});
+
+async function compartilhar(p){
+  const txt = legenda(p);
+  try{
+    if(p.fotos && p.fotos.length && navigator.canShare){
+      const files = await Promise.all(p.fotos.slice(0,5).map(async (u,i)=>{ const b = await (await fetch(u)).blob(); return new File([b], `${p.nome.replace(/[^\w]+/g,'-')}-${i+1}.jpg`, {type:'image/jpeg'}) }));
+      if(navigator.canShare({files})){ await navigator.share({files, text:txt}); return }
+    }
+    if(navigator.share){ await navigator.share({title:p.nome, text:txt}); return }
+    await copiarTexto(txt);
+  }catch(e){ if(e.name!=='AbortError') toast('Não deu pra compartilhar. A legenda foi copiada.'), copiarTexto(txt) }
+}
+async function copiarTexto(t){
+  try{ await navigator.clipboard.writeText(t); toast('Legenda copiada') }
+  catch(e){ const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try{ document.execCommand('copy'); toast('Legenda copiada') }catch(_){ toast('Não deu pra copiar') } a.remove() }
+}
+
+/* ================= Ações ================= */
+const A = {
+  nav(el){ const v = el.dataset.v; if(v==='nova'){ novoForm(); ir('form') } else ir(v) },
+  filtro(el){ S.filtro = el.dataset.v; if(S.view==='pecas'){ render() } else ir('pecas') },
+  ver(el){ ir('detalhe', el.dataset.id) },
+  voltar(){ if(history.state && history.length > 1) history.back(); else ir('inicio') },
+  aba(el){ S.postarAba = el.dataset.v; render() },
+  push(){ Push.ativar() },
+  async sair(){ await API.sair(); S.pecas = []; ir('login') },
+  editar(el){ novoForm(peca(el.dataset.id)); ir('form') },
+  addFoto(){ if(S.form.fotos.length >= 8) return toast('Máximo de 8 fotos'); document.getElementById('fileIn').click() },
+  rmFoto(el){ S.form.fotos.splice(+el.dataset.i, 1); render() },
+  cat(el){ S.form.categoria = S.form.categoria===el.dataset.v ? '' : el.dataset.v; render() },
+  pick(el){ const t = el.dataset.v, l = S.form.tams; const i = l.indexOf(t); i>=0 ? l.splice(i,1) : l.push(t); l.sort((a,b)=>TAMS.indexOf(a)-TAMS.indexOf(b)); render() },
+  async salvar(){
+    const f = S.form;
+    if(!f.nome.trim()) return toast('Dê um nome para a peça');
+    if(!f.tams.length) return toast('Escolha pelo menos um tamanho');
+    const preco = f.preco.trim() ? Number(f.preco.replace(/\./g,'').replace(',','.')) : null;
+    if(f.preco.trim() && isNaN(preco)) return toast('Preço inválido');
+    S.carregando = f.fotos.some(x=>x.blob) ? 'Enviando fotos…' : 'Salvando…'; render();
+    try{
+      const fotos = [];
+      for(const x of f.fotos) fotos.push(x.blob ? await API.enviarFoto(x.blob) : x);
+      const tamanhos = f.tams.map(t=>{ const o = (f.tamsOrig||[]).find(z=>z.t===t); return {t, ok: o ? o.ok : true} });
+      const salvo = await API.salvar({id:f.id, nome:f.nome.trim(), categoria:f.categoria, preco, cor:f.cor.trim(), descricao:f.descricao.trim(), fotos, tamanhos});
+      trocar(salvo);
+      if(!f.id){
+        API.notificar('Peça nova cadastrada', `${salvo.nome} · ${tamsOk(salvo).join(', ')}`, 'equipe', 'admin.html');
+        API.notificar('Chegou novidade na Rosângela Modas', `${salvo.nome}${salvo.preco ? ' · ' + brl(salvo.preco) : ''}. Confira no catálogo!`, 'clientes', 'catalogo.html');
+      }
+      S.carregando = false; S.form = null;
+      toast(f.id ? 'Peça atualizada' : 'Peça cadastrada');
+      history.replaceState({view:'detalhe', id:salvo.id}, '', '#detalhe/' + salvo.id);
+      ir('detalhe', salvo.id, true);
+    }catch(e){ S.carregando = false; render(); toast('Erro ao salvar: ' + (e.message || 'verifique a internet')) }
+  },
+  async tam(el){
+    const p = peca(el.dataset.id), i = +el.dataset.i;
+    const tamanhos = p.tamanhos.map((t,j)=>j===i ? {...t, ok:!t.ok} : t);
+    const saiu = !tamanhos[i].ok;
+    const campos = {tamanhos}; if(saiu) campos.ultima_baixa = new Date().toISOString();
+    trocar({...p, ...campos}); render();
+    try{
+      trocar(await API.atualizar(p.id, campos));
+      if(saiu){
+        const tudo = !tamanhos.some(t=>t.ok);
+        API.notificar(tudo ? 'Peça esgotada' : 'Tamanho esgotado', tudo ? `${p.nome}: acabaram todos os tamanhos. Não postar.` : `${p.nome}: acabou o ${tamanhos[i].t}.`, 'equipe', 'admin.html');
+      }
+    }catch(e){ trocar(p); render(); toast('Não salvou. Verifique a internet.') }
+  },
+  async esgotarTudo(el){
+    const p = peca(el.dataset.id);
+    if(S.confirmar !== 'esg'+p.id){ S.confirmar = 'esg'+p.id; render(); return }
+    S.confirmar = null;
+    const campos = {tamanhos:p.tamanhos.map(t=>({...t, ok:false})), ultima_baixa:new Date().toISOString()};
+    try{ trocar(await API.atualizar(p.id, campos)); render(); API.notificar('Peça esgotada', `${p.nome}: acabaram todos os tamanhos. Não postar.`, 'equipe', 'admin.html') }
+    catch(e){ toast('Não salvou. Verifique a internet.') }
+  },
+  async postado(el){
+    const p = peca(el.dataset.id);
+    try{ trocar(await API.registrarPostagem(p.id, el.dataset.v || 'Postagem')); toast('Postagem registrada'); if(S.view==='detalhe'){ S.hist = await API.postagens(p.id) } render() }
+    catch(e){ toast('Não salvou. Verifique a internet.') }
+  },
+  share(el){ compartilhar(peca(el.dataset.id)) },
+  copiar(el){ copiarTexto(legenda(peca(el.dataset.id))) },
+  async arquivar(el){
+    const p = peca(el.dataset.id);
+    if(S.confirmar !== 'arq'+p.id){ S.confirmar = 'arq'+p.id; render(); return }
+    try{ await API.atualizar(p.id, {ativo:false}); S.pecas = S.pecas.filter(x=>x.id!==p.id); toast('Peça removida'); ir('pecas') }
+    catch(e){ toast('Não salvou. Verifique a internet.') }
+  }
+};
+document.addEventListener('click', e=>{
+  const el = e.target.closest('[data-a]'); if(!el) return;
+  e.preventDefault();
+  if(S.confirmar && !['esgotarTudo','arquivar'].includes(el.dataset.a)) S.confirmar = null;
+  A[el.dataset.a] && A[el.dataset.a](el);
+});
+document.addEventListener('input', e=>{
+  if(e.target.id==='busca'){ S.busca = e.target.value; document.getElementById('grade').innerHTML = gradePecas(); return }
+  const k = e.target.dataset.f; if(k && S.form) S.form[k] = e.target.value;
+});
+document.addEventListener('submit', async e=>{
+  if(e.target.id!=='fLogin') return;
+  e.preventDefault();
+  const d = new FormData(e.target);
+  S.carregando = 'Entrando…'; render();
+  try{ await API.entrar(String(d.get('email')).trim(), d.get('senha')); S.email = String(d.get('email')).trim(); S.carregando = false; await carregar(); Push.iniciar(); ir('inicio') }
+  catch(err){ S.carregando = false; render(); toast('E-mail ou senha incorretos') }
+});
+document.addEventListener('visibilitychange', async ()=>{
+  if(document.visibilityState==='visible' && S.view!=='login' && S.view!=='form'){ await carregar(); render() }
+});
+
+/* ================= Início ================= */
+(async function(){
+  S.carregando = 'Carregando…'; S.view = 'inicio'; render();
+  try{
+    await API.iniciar();
+    const s = await API.sessao();
+    if(!s){ S.carregando = false; S.view = 'login'; history.replaceState({view:'login'}, '', '#login'); render(); return }
+    S.email = s.user.email;
+    await carregar();
+  }catch(e){ S.carregando = false; toast('Erro ao conectar. Verifique a internet e o config.js.') }
+  S.carregando = false;
+  Push.iniciar();
+  history.replaceState({view:'inicio'}, '', '#inicio');
+  render();
+})();
+</script>
+</body>
+</html>
