@@ -10,7 +10,8 @@ window.CONFIG = {
   SUPABASE_KEY: 'sb_publishable_io-kdOZjmSrpkPtpi2J1YA_shlmcoEO',
 
   // OneSignal > Settings > Keys & IDs: OneSignal App ID
-  ONESIGNAL_APP_ID: 'COLE_AQUI_O_APP_ID_DO_ONESIGNAL',
+  ONESIGNAL_APP_ID: 'cea6a03d-a35f-47a7-8f6e-1ad58894aaac',
+  SAFARI_WEB_ID: 'web.onesignal.auto.165f55d2-2c2b-457d-b7b8-8b89270f4464',
 
   // WhatsApp da loja, com 55 + DDD + número (só números)
   WHATSAPP: '5598981012081'
